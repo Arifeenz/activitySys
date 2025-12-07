@@ -1,0 +1,57 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+
+Route::get('/', function () {
+    return redirect()->route('login');
+});
+
+// Authentication
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'authenticate'])->name('login.post');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Dashboard (Protected)
+Route::middleware(['auth'])->group(function () {
+    Route::get('/dashboard', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
+
+    // Admin Routes
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::get('/users/import', [App\Http\Controllers\Admin\UserController::class, 'showImportForm'])->name('users.import');
+        Route::post('/users/import', [App\Http\Controllers\Admin\UserController::class, 'import'])->name('users.import.post');
+        Route::resource('users', App\Http\Controllers\Admin\UserController::class);
+        
+        // Attendance (Admin Verification)
+        Route::get('attendance', [App\Http\Controllers\Admin\AttendanceController::class, 'index'])->name('attendance.index');
+        Route::get('attendance/{activity}', [App\Http\Controllers\Admin\AttendanceController::class, 'show'])->name('attendance.show');
+        Route::post('attendance/{activity}', [App\Http\Controllers\Admin\AttendanceController::class, 'store'])->name('attendance.store');
+
+        // Activity Resource
+        Route::resource('activities', App\Http\Controllers\Admin\ActivityController::class);
+
+        // Team Management
+        Route::resource('teams', App\Http\Controllers\Admin\TeamController::class);
+        Route::post('teams/{team}/members', [App\Http\Controllers\Admin\TeamController::class, 'addMember'])->name('teams.members.add');
+        Route::delete('teams/{team}/members/{user}', [App\Http\Controllers\Admin\TeamController::class, 'removeMember'])->name('teams.members.remove');
+        Route::post('teams/{team}/members/{user}/promote', [App\Http\Controllers\Admin\TeamController::class, 'setLeader'])->name('teams.members.promote');
+
+        // Assessment Rounds
+        Route::resource('assessment_rounds', App\Http\Controllers\Admin\AssessmentRoundController::class);
+    });
+
+    // Leader Routes
+    Route::prefix('leader')->name('leader.')->group(function () {
+        Route::get('/team', [App\Http\Controllers\Leader\LeaderController::class, 'myTeam'])->name('team');
+        Route::get('/activities', [App\Http\Controllers\Leader\LeaderController::class, 'activities'])->name('activities');
+        Route::get('/attendance', [App\Http\Controllers\Leader\LeaderController::class, 'attendance'])->name('attendance');
+        Route::get('/attendance/{activity}', [App\Http\Controllers\Leader\LeaderController::class, 'showAttendance'])->name('attendance.show');
+        Route::post('/attendance/{activity}', [App\Http\Controllers\Leader\LeaderController::class, 'storeAttendance'])->name('attendance.store');
+    });
+
+    // User Routes
+    Route::prefix('user')->name('user.')->group(function () {
+        Route::get('/profile', [App\Http\Controllers\User\ProfileController::class, 'show'])->name('profile');
+        Route::get('/activities', [App\Http\Controllers\User\ActivityController::class, 'index'])->name('activities');
+    });
+});
