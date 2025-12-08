@@ -60,9 +60,15 @@
 
                     <!-- Tabs -->
                     <div class="border-b border-gray-200 mb-4">
-                        <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+                        <nav class="-mb-px flex space-x-8 overflow-x-auto" aria-label="Tabs">
                             @php
-                                $tabs = ['A' => 'Group A', 'B' => 'Group B', 'Other' => 'Group Other'];
+                                $tabs = [
+                                    'A' => 'Group A', 
+                                    'B' => 'Group B', 
+                                    'Executives' => 'กลุ่มผู้บริหาร', 
+                                    'Support' => 'กลุ่มสนับสนุน', 
+                                    'Other' => 'Group Other'
+                                ];
                             @endphp
                             @foreach($tabs as $key => $label)
                                 <button 

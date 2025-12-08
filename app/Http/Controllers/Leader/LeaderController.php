@@ -85,6 +85,11 @@ class LeaderController extends Controller
         $user = Auth::user();
         $activity = \App\Models\Activity::findOrFail($activityId);
         
+        // Prevent update if activity is already verified by admin (completed)
+        if ($activity->status === 'completed') {
+            return redirect()->back()->with('error', 'ไม่สามารถบันทึกได้เนื่องจากผู้ดูแลระบบได้ยืนยันการเช็คชื่อไปแล้ว');
+        }
+        
          // Validation
         $request->validate([
             'attendance' => 'array',

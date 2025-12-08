@@ -36,10 +36,25 @@ class TeamController extends Controller
         
         $allTeams = $teamsQuery->get();
         
-        // Group by group_name
-        $groupedTeams = $allTeams->groupBy(function($item) {
-             return $item->group_name ?? 'Other';
-        })->sortKeys(); // Sort keys A, B, Other
+        // Group by computed group name
+        $groupedTeams = $allTeams->groupBy(function($team) {
+            $name = $team->name;
+            if (str_contains($name, 'ผู้บริหาร') || str_contains($name, 'Executive')) return 'Executives';
+            if (str_contains($name, 'สนับสนุน') || str_contains($name, 'Support')) return 'Support';
+            if (str_contains($name, 'A')) return 'A';
+            if (str_contains($name, 'B')) return 'B';
+            return 'Other';
+        });
+
+        // Sort keys manually to ensure order: Executives, Support, A, B, Other
+        $sortedGroups = collect();
+        foreach (['Executives', 'Support', 'A', 'B', 'Other'] as $key) {
+            if ($groupedTeams->has($key)) {
+                $sortedGroups->put($key, $groupedTeams->get($key));
+            }
+        }
+        // Add any remaining definition if needed, but our logic covers all.
+        $groupedTeams = $sortedGroups;
 
         return view('admin.teams.index', compact('groupedTeams', 'search', 'foundUsers'));
     }

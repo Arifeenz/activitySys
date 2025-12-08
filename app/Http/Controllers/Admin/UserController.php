@@ -36,7 +36,7 @@ class UserController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'citizen_id' => 'required|string|unique:users,citizen_id',
+            'citizen_id' => 'required|numeric|digits:13|unique:users,citizen_id',
             'name' => 'required|string|max:255',
             'team_id' => 'nullable|exists:teams,id',
             'password' => 'required|string|min:6',
@@ -66,7 +66,7 @@ class UserController extends Controller
     public function update(Request $request, User $user)
     {
         $request->validate([
-            'citizen_id' => 'required|string|unique:users,citizen_id,' . $user->id,
+            'citizen_id' => 'required|numeric|digits:13|unique:users,citizen_id,' . $user->id,
             'name' => 'required|string|max:255',
             'team_id' => 'nullable|exists:teams,id',
         ]);

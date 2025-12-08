@@ -75,17 +75,26 @@
                         </div>
                     @endif
 
+                    @if($activity->status === 'completed')
+                        <div class="mb-6 bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4" role="alert">
+                            <p class="font-bold">ตรวจสอบแล้ว</p>
+                            <p>กิจกรรมนี้ได้รับการยืนยันโดยผู้ดูแลระบบแล้ว ไม่สามารถแก้ไขได้</p>
+                        </div>
+                    @endif
+
                     <form action="{{ route('leader.attendance.store', $activity->id) }}" method="POST">
                         @csrf
                         
                         <!-- Actions -->
                         <div class="flex justify-end mb-2">
-                             <button type="button" onclick="markAllPresent()" class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded hover:bg-green-200 mr-2">
-                                เช็ค "มา" ทั้งหมด
-                            </button>
-                            <button type="submit" class="bg-indigo-600 text-white px-6 py-2 rounded shadow hover:bg-indigo-700 font-bold">
-                                บันทึกการเช็คชื่อ
-                            </button>
+                            @if($activity->status !== 'completed')
+                                <button type="button" onclick="markAllPresent()" class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded hover:bg-green-200 mr-2">
+                                    เช็ค "มา" ทั้งหมด
+                                </button>
+                                <button type="submit" class="bg-indigo-600 text-white px-6 py-2 rounded shadow hover:bg-indigo-700 font-bold">
+                                    บันทึกการเช็คชื่อ
+                                </button>
+                            @endif
                         </div>
 
                         <div class="overflow-x-auto border rounded-lg">
@@ -120,11 +129,13 @@
                                             <div class="text-xs text-gray-500">{{ $reg->user->citizen_id }}</div>
                                         </td>
                                         
+                                        @php $disabled = $activity->status === 'completed' ? 'disabled' : ''; @endphp
+
                                         <!-- Present -->
                                         <td class="px-1 py-1 text-center status-cell">
                                             <input type="radio" id="p_{{ $reg->user_id }}" name="attendance[{{ $reg->user_id }}][status]" value="present" 
-                                                {{ $reg->attendance_status === 'present' ? 'checked' : '' }}>
-                                            <label for="p_{{ $reg->user_id }}" class="status-present w-full h-full flex items-center justify-center">
+                                                {{ $reg->attendance_status === 'present' ? 'checked' : '' }} {{ $disabled }}>
+                                            <label for="p_{{ $reg->user_id }}" class="status-present w-full h-full flex items-center justify-center {{ $disabled ? 'cursor-not-allowed opacity-75' : '' }}">
                                                 ✓
                                             </label>
                                         </td>
@@ -132,8 +143,8 @@
                                         <!-- Sick -->
                                         <td class="px-1 py-1 text-center status-cell">
                                             <input type="radio" id="s_{{ $reg->user_id }}" name="attendance[{{ $reg->user_id }}][status]" value="sick_leave"
-                                                {{ $reg->attendance_status === 'sick_leave' ? 'checked' : '' }}>
-                                            <label for="s_{{ $reg->user_id }}" class="status-sick w-full h-full flex items-center justify-center">
+                                                {{ $reg->attendance_status === 'sick_leave' ? 'checked' : '' }} {{ $disabled }}>
+                                            <label for="s_{{ $reg->user_id }}" class="status-sick w-full h-full flex items-center justify-center {{ $disabled ? 'cursor-not-allowed opacity-75' : '' }}">
                                                 💊
                                             </label>
                                         </td>
@@ -141,8 +152,8 @@
                                         <!-- Personal Leave -->
                                         <td class="px-1 py-1 text-center status-cell">
                                             <input type="radio" id="l_{{ $reg->user_id }}" name="attendance[{{ $reg->user_id }}][status]" value="personal_leave"
-                                                {{ $reg->attendance_status === 'personal_leave' ? 'checked' : '' }}>
-                                            <label for="l_{{ $reg->user_id }}" class="status-personal w-full h-full flex items-center justify-center">
+                                                {{ $reg->attendance_status === 'personal_leave' ? 'checked' : '' }} {{ $disabled }}>
+                                            <label for="l_{{ $reg->user_id }}" class="status-personal w-full h-full flex items-center justify-center {{ $disabled ? 'cursor-not-allowed opacity-75' : '' }}">
                                                 ✉️
                                             </label>
                                         </td>
@@ -150,8 +161,8 @@
                                         <!-- Absent -->
                                         <td class="px-1 py-1 text-center status-cell">
                                             <input type="radio" id="a_{{ $reg->user_id }}" name="attendance[{{ $reg->user_id }}][status]" value="absent"
-                                                {{ ($reg->attendance_status === 'absent' || $reg->attendance_status === 'pending') ? 'checked' : '' }}>
-                                            <label for="a_{{ $reg->user_id }}" class="status-absent w-full h-full flex items-center justify-center">
+                                                {{ ($reg->attendance_status === 'absent' || $reg->attendance_status === 'pending') ? 'checked' : '' }} {{ $disabled }}>
+                                            <label for="a_{{ $reg->user_id }}" class="status-absent w-full h-full flex items-center justify-center {{ $disabled ? 'cursor-not-allowed opacity-75' : '' }}">
                                                 ❌
                                             </label>
                                         </td>
@@ -160,8 +171,8 @@
                                         <td class="px-2 py-1">
                                             <input type="text" name="attendance[{{ $reg->user_id }}][note]" 
                                                 value="{{ $reg->attendance_note }}"
-                                                class="w-full text-sm border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
-                                                placeholder="ระบุเหตุผล...">
+                                                class="w-full text-sm border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 {{ $disabled ? 'bg-gray-100' : '' }}"
+                                                placeholder="ระบุเหตุผล..." {{ $disabled }}>
                                         </td>
                                     </tr>
                                     @empty

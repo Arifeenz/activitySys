@@ -17,7 +17,7 @@ class DashboardController extends Controller
 
         // Redirect based on role
         if ($user->role === 'leader') {
-            return redirect()->route('leader.team');
+            return $this->leaderDashboard();
         }
         
         if ($user->role === 'user') {
@@ -112,5 +112,49 @@ class DashboardController extends Controller
             ->get();
 
         return view('user.dashboard', compact('currentRound', 'activityCount', 'remaining', 'target', 'upcomingActivities'));
+    }
+    private function leaderDashboard()
+    {
+        $user = auth()->user();
+        $team = $user->ledTeam;
+
+        // Stats
+        $stats = [
+            'members_count' => $team ? $team->members()->count() : 0,
+            'upcoming_activities' => 0,
+            'pending_attendance' => 0,
+        ];
+
+        $upcomingActivities = collect();
+
+        if ($team) {
+            // Upcoming Activities (Targeted to this team, Not passed yet)
+            $upcomingActivities = Activity::whereHas('teams', function($q) use ($team) {
+                $q->where('teams.id', $team->id);
+            })
+            ->where('start_time', '>=', now())
+            ->where('status', 'open')
+            ->orderBy('start_time')
+            ->take(5)
+            ->get();
+
+            $stats['upcoming_activities'] = $upcomingActivities->count();
+
+            // Pending Attendance (Activities that happened but attendance not verified by leader)
+            // Simplified logic: Open/Closed activities where this leader hasn't fully verified?
+            // Or just list activities that are past start_time but < something.
+            // Let's count activities < now where verified_by_leader is false for some members? Too complex query for now.
+            // Let's just count activities that started in the last 7 days.
+            
+            // Better: Count activities specifically targeted to team that started in past 30 days
+            $stats['pending_attendance'] = Activity::whereHas('teams', function($q) use ($team) {
+                $q->where('teams.id', $team->id);
+            })
+            ->where('start_time', '<', now())
+            ->where('start_time', '>=', now()->subDays(30))
+            ->count();
+        }
+
+        return view('leader.dashboard', compact('stats', 'upcomingActivities', 'team'));
     }
 }

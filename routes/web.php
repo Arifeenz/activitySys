@@ -17,7 +17,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
 
     // Admin Routes
-    Route::prefix('admin')->name('admin.')->group(function () {
+    Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(function () {
         Route::get('/users/import', [App\Http\Controllers\Admin\UserController::class, 'showImportForm'])->name('users.import');
         Route::post('/users/import', [App\Http\Controllers\Admin\UserController::class, 'import'])->name('users.import.post');
         Route::resource('users', App\Http\Controllers\Admin\UserController::class);
@@ -41,7 +41,7 @@ Route::middleware(['auth'])->group(function () {
     });
 
     // Leader Routes
-    Route::prefix('leader')->name('leader.')->group(function () {
+    Route::middleware(['role:leader'])->prefix('leader')->name('leader.')->group(function () {
         Route::get('/team', [App\Http\Controllers\Leader\LeaderController::class, 'myTeam'])->name('team');
         Route::get('/activities', [App\Http\Controllers\Leader\LeaderController::class, 'activities'])->name('activities');
         Route::get('/attendance', [App\Http\Controllers\Leader\LeaderController::class, 'attendance'])->name('attendance');
@@ -50,7 +50,7 @@ Route::middleware(['auth'])->group(function () {
     });
 
     // User Routes
-    Route::prefix('user')->name('user.')->group(function () {
+    Route::middleware(['role:user'])->prefix('user')->name('user.')->group(function () {
         Route::get('/profile', [App\Http\Controllers\User\ProfileController::class, 'show'])->name('profile');
         Route::get('/activities', [App\Http\Controllers\User\ActivityController::class, 'index'])->name('activities');
     });

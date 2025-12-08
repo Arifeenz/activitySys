@@ -4,6 +4,14 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
                     <h2 class="text-2xl font-bold mb-6">สร้างกิจกรรมใหม่</h2>
+
+                    @if($rounds->isEmpty())
+                        <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 mb-6" role="alert">
+                            <p class="font-bold">คำเตือน</p>
+                            <p>ยังไม่มีรอบการประเมิน (Assessment Round) ในระบบ กรุณาสร้างรอบการประเมินก่อนสร้างกิจกรรม <a href="{{ route('admin.assessment_rounds.index') }}" class="underline">คลิกที่นี่เพื่อจัดการรอบการประเมิน</a></p>
+                        </div>
+                    @endif
+
                     
                     <form action="{{ route('admin.activities.store') }}" method="POST" class="space-y-6">
                         @csrf
