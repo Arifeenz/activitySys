@@ -16,6 +16,14 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
 
+    // Profile Routes (All Role)
+    Route::get('/profile', [App\Http\Controllers\ProfileController::class, 'show'])->name('profile.show');
+    Route::put('/profile', [App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
+
+    // Calendar Routes
+    Route::get('/calendar', [App\Http\Controllers\CalendarController::class, 'index'])->name('calendar.index');
+    Route::get('/calendar/events', [App\Http\Controllers\CalendarController::class, 'events'])->name('calendar.events');
+
     // Admin Routes
     Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(function () {
         Route::get('/users/import', [App\Http\Controllers\Admin\UserController::class, 'showImportForm'])->name('users.import');
@@ -38,6 +46,13 @@ Route::middleware(['auth'])->group(function () {
 
         // Assessment Rounds
         Route::resource('assessment_rounds', App\Http\Controllers\Admin\AssessmentRoundController::class);
+
+        // Reports
+        Route::get('/reports', [App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
+        Route::post('/reports/activity', [App\Http\Controllers\Admin\ReportController::class, 'exportActivity'])->name('reports.activity');
+        Route::post('/reports/activity/pdf', [App\Http\Controllers\Admin\ReportController::class, 'exportActivityPdf'])->name('reports.activity.pdf');
+        Route::post('/reports/round', [App\Http\Controllers\Admin\ReportController::class, 'exportRound'])->name('reports.round');
+        Route::post('/reports/round/pdf', [App\Http\Controllers\Admin\ReportController::class, 'exportRoundPdf'])->name('reports.round.pdf');
     });
 
     // Leader Routes
@@ -51,7 +66,7 @@ Route::middleware(['auth'])->group(function () {
 
     // User Routes
     Route::middleware(['role:user'])->prefix('user')->name('user.')->group(function () {
-        Route::get('/profile', [App\Http\Controllers\User\ProfileController::class, 'show'])->name('profile');
+        // Route::get('/profile', [App\Http\Controllers\User\ProfileController::class, 'show'])->name('profile'); // Moved to global
         Route::get('/activities', [App\Http\Controllers\User\ActivityController::class, 'index'])->name('activities');
     });
 });

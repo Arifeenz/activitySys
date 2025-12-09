@@ -36,6 +36,9 @@
                             <a href="{{ route('dashboard') }}" class="inline-flex items-center px-1 pt-1 border-b-2 {{ request()->routeIs('dashboard') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }} text-sm font-medium">
                                 Dashboard
                             </a>
+                            <a href="{{ route('calendar.index') }}" class="inline-flex items-center px-1 pt-1 border-b-2 {{ request()->routeIs('calendar.*') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }} text-sm font-medium">
+                                ปฏิทิน
+                            </a>
                             @if(Auth::user()->role === 'admin')
                                 <a href="{{ route('admin.users.index') }}" class="inline-flex items-center px-1 pt-1 border-b-2 {{ request()->routeIs('admin.users.*') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }} text-sm font-medium">
                                     จัดการสมาชิก
@@ -52,6 +55,9 @@
                                 <a href="{{ route('admin.attendance.index') }}" class="inline-flex items-center px-1 pt-1 border-b-2 {{ request()->routeIs('admin.attendance.*') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }} text-sm font-medium">
                                     ตรวจสอบเช็คชื่อ
                                 </a>
+                                <a href="{{ route('admin.reports.index') }}" class="inline-flex items-center px-1 pt-1 border-b-2 {{ request()->routeIs('admin.reports.*') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }} text-sm font-medium">
+                                    รายงาน
+                                </a>
                             @endif
 
                             @if(Auth::user()->role === 'leader')
@@ -67,7 +73,7 @@
                             @endif
 
                             @if(Auth::user()->role === 'user')
-                                <a href="{{ route('user.profile') }}" class="inline-flex items-center px-1 pt-1 border-b-2 {{ request()->routeIs('user.profile') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }} text-sm font-medium">
+                                <a href="{{ route('profile.show') }}" class="inline-flex items-center px-1 pt-1 border-b-2 {{ request()->routeIs('profile.show') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }} text-sm font-medium">
                                     โปรไฟล์
                                 </a>
                                 <a href="{{ route('user.activities') }}" class="inline-flex items-center px-1 pt-1 border-b-2 {{ request()->routeIs('user.activities') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }} text-sm font-medium">
