@@ -13,18 +13,44 @@ use Carbon\Carbon;
 
 class ActivityController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        // Eager load teams for display
-        $activities = Activity::with('teams')->latest()->paginate(10);
-        return view('admin.activities.index', compact('activities'));
+        $search = $request->get('search');
+        $roundId = $request->get('assessment_round_id');
+        $month = $request->get('month');
+
+        $query = Activity::with(['teams', 'assessmentRound'])->latest();
+
+        if ($search) {
+            $query->where('title', 'like', "%{$search}%");
+        }
+
+        if ($roundId) {
+            $query->where('assessment_round_id', $roundId);
+        }
+
+        if ($month) {
+            // month input is usually Y-m
+            $query->whereRaw("DATE_FORMAT(start_time, '%Y-%m') = ?", [$month]);
+        }
+
+        $activities = $query->paginate(10)->appends($request->all());
+
+        $rounds = \App\Models\AssessmentRound::orderBy('start_date', 'desc')->get();
+        // Generate last 12 months for filter list
+        $months = [];
+        for ($i = 0; $i < 12; $i++) {
+            $m = Carbon::today()->startOfMonth()->subMonths($i);
+            $months[$m->format('Y-m')] = $m->locale('th')->translatedFormat('F Y');
+        }
+
+        return view('admin.activities.index', compact('activities', 'rounds', 'months'));
     }
 
     public function create()
     {
-        $teams = Team::all();
-        $rounds = \App\Models\AssessmentRound::where('end_date', '>=', now())->get(); // Show only future/current rounds? Or all? Let's show all for now or filter.
-        if($rounds->isEmpty()) $rounds = \App\Models\AssessmentRound::all();
+        $teams = Team::orderBy('name', 'asc')->get();
+        $rounds = \App\Models\AssessmentRound::orderBy('start_date', 'desc')->get();
         
         return view('admin.activities.create', compact('teams', 'rounds'));
     }
@@ -34,33 +60,36 @@ class ActivityController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'start_date' => 'required|date',
-            'end_date' => 'nullable|date|after_or_equal:start_date',
+            'start_time' => 'required|date',
+            'end_time' => 'nullable|date|after_or_equal:start_time',
             'location' => 'required|string|max:255',
-            'max_participants' => 'nullable|integer|min:1',
             'target_teams' => 'nullable|array',
             'target_teams.*' => 'exists:teams,id',
             'is_mandatory' => 'boolean',
-            'assessment_round_id' => 'required|exists:assessment_rounds,id', // Make it required
+            'assessment_round_id' => 'required|exists:assessment_rounds,id', 
+            'allow_interested' => 'boolean',
         ]);
 
-        $startDate = $validated['start_date'];
-        $endDate = $validated['end_date'] ?? $startDate;
+        $startDateTime = Carbon::parse($validated['start_time']);
+        $endDateTime = $validated['end_time'] ? Carbon::parse($validated['end_time']) : $startDateTime->copy()->endOfDay(); // Default to End of Start Day if not set? Or just allow null/same? User said "Select End Time?" -> if no, maybe it's a point-in-time event or same duration. Let's default to start_time + 1 hour or End Of Day?
+        // Let's stick to old logic: if null, use start date (which implies start of activity?). 
+        // Old logic: `$endDate = $validated['end_date'] ?? $startDate;` then `endOfDay()`.
+        // If I disable end time, usually means "This runs until..." ??
+        // Let's default to $startDateTime if not provided, or maybe strict same time.
+        // Actually, for "Attendance", usually we need an end time to close the window.
+        // Let's assume if not specified, it ends at the end of that day.
         
-        $startDateTime = Carbon::parse($startDate)->startOfDay();
-        $endDateTime = Carbon::parse($endDate)->endOfDay();
-
         $data = [
             'title' => $validated['title'],
-            'description' => $validated['description'],
+            'description' => $validated['description'] ?? null,
             'start_time' => $startDateTime,
             'end_time' => $endDateTime,
             'location' => $validated['location'],
-            'max_participants' => $validated['max_participants'],
             'is_mandatory' => $request->has('is_mandatory'),
             'assessment_round_id' => $validated['assessment_round_id'],
             'qr_code_secret' => \Illuminate\Support\Str::random(32),
             'status' => 'open',
+            'allow_interested' => $request->has('allow_interested'),
         ];
 
         $activity = Activity::create($data);
@@ -79,42 +108,41 @@ class ActivityController extends Controller
 
     public function edit(Activity $activity)
     {
-        $teams = Team::all();
-        $rounds = \App\Models\AssessmentRound::all();
+        $teams = Team::orderBy('name', 'asc')->get();
+        $rounds = \App\Models\AssessmentRound::orderBy('start_date', 'desc')->get();
         $selectedTeams = $activity->teams->pluck('id')->toArray();
         return view('admin.activities.edit', compact('activity', 'teams', 'selectedTeams', 'rounds'));
     }
 
     public function update(Request $request, Activity $activity)
     {
+        \Illuminate\Support\Facades\Log::info('Activity Update Request:', $request->all());
+        
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'start_date' => 'required|date',
-            'end_date' => 'nullable|date|after_or_equal:start_date',
+            'start_time' => 'required|date',
+            'end_time' => 'nullable|date|after_or_equal:start_time',
             'location' => 'required|string|max:255',
-            'max_participants' => 'nullable|integer|min:1',
             'target_teams' => 'nullable|array',
             'target_teams.*' => 'exists:teams,id',
             'is_mandatory' => 'boolean',
             'assessment_round_id' => 'required|exists:assessment_rounds,id',
+            'allow_interested' => 'boolean',
         ]);
         
-        $startDate = $validated['start_date'];
-        $endDate = $validated['end_date'] ?? $startDate;
-        
-        $startDateTime = Carbon::parse($startDate)->startOfDay();
-        $endDateTime = Carbon::parse($endDate)->endOfDay();
+        $startDateTime = Carbon::parse($validated['start_time']);
+        $endDateTime = $validated['end_time'] ? Carbon::parse($validated['end_time']) : $startDateTime->copy()->endOfDay();
 
         $activity->update([
             'title' => $validated['title'],
-            'description' => $validated['description'],
+            'description' => $validated['description'] ?? null,
             'start_time' => $startDateTime,
             'end_time' => $endDateTime,
             'location' => $validated['location'],
-            'max_participants' => $validated['max_participants'],
             'is_mandatory' => $request->has('is_mandatory'),
             'assessment_round_id' => $validated['assessment_round_id'],
+            'allow_interested' => $request->has('allow_interested'),
         ]);
 
         if (isset($request->target_teams)) {
@@ -123,8 +151,21 @@ class ActivityController extends Controller
              $activity->teams()->detach();
         }
         
-        if ($activity->is_mandatory && !empty($request->target_teams)) {
-             $this->autoRegisterMembers($activity, $request->target_teams);
+        if ($activity->is_mandatory) {
+             if (!empty($request->target_teams)) {
+                 $this->autoRegisterMembers($activity, $request->target_teams);
+                 
+                 // Cleanup
+                 $validUserIds = User::whereIn('team_id', $request->target_teams)->pluck('id');
+                 Registration::where('activity_id', $activity->id)
+                    ->where('attendance_status', 'pending')
+                    ->whereNotIn('user_id', $validUserIds)
+                    ->delete();
+             } else {
+                 Registration::where('activity_id', $activity->id)
+                    ->where('attendance_status', 'pending')
+                    ->delete();
+             }
         }
 
         return redirect()->route('admin.activities.index')

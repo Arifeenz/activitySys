@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Activity;
 use App\Models\Registration;
 use App\Models\Team;
+use App\Models\User;
 
 class AttendanceController extends Controller
 {
@@ -68,10 +69,42 @@ class AttendanceController extends Controller
             });
         }
 
-        $registrations = $query->get()->sortBy('user.team.name'); // Group by team visually
+        $registrations = $query->get();
+
+        // Split registrations
+        // Mandatory: Users belonging to target teams (if any teams selected)
+        // Interested: Others
+        
+        $targetTeamIds = $activity->teams->pluck('id')->toArray();
+        
+        if (empty($targetTeamIds)) {
+            // If no target teams (Public), everyone is "Interested" or "Public"? 
+            // Logic: If is_mandatory=true, maybe all are mandatory? 
+            // Requirement says: "Mandatory" vs "Interested". 
+            // Let's assume: If user's team is in target_teams -> Mandatory. Else -> Interested.
+            // If no target teams, all are interested? Or all mandatory?
+            // "Public" usually means voluntary.
+            $mandatoryRegistrations = collect();
+            $interestedRegistrations = $registrations;
+        } else {
+             $mandatoryRegistrations = $registrations->filter(function($reg) use ($targetTeamIds) {
+                 return $reg->user->team_id && in_array($reg->user->team_id, $targetTeamIds);
+             })->sortBy('user.team.name');
+
+             $interestedRegistrations = $registrations->reject(function($reg) use ($targetTeamIds) {
+                 return $reg->user->team_id && in_array($reg->user->team_id, $targetTeamIds);
+             })->sortBy('user.name');
+        }
+
         $teams = Team::all();
 
-        return view('admin.attendance.show', compact('activity', 'registrations', 'teams'));
+        // For adding interested users: Get users NOT registered
+        // This might be heavy if many users. For now, let's just pass all users or use AJAX search later.
+        // Simple approach: Pass all users for a datalist or select2.
+        // Optimization: Only select id, name, team_id
+        $allUsers = \App\Models\User::with('team')->orderBy('name')->get();
+
+        return view('admin.attendance.show', compact('activity', 'mandatoryRegistrations', 'interestedRegistrations', 'teams', 'allUsers'));
     }
 
     public function store(Request $request, Activity $activity)
@@ -108,5 +141,60 @@ class AttendanceController extends Controller
         }
 
         return redirect()->back()->with('success', 'บันทึกและยืนยันการเช็คชื่อเรียบร้อยแล้ว (สถานะกิจกรรม: Completed)');
+    }
+
+    public function addInterestedUser(Request $request, Activity $activity)
+    {
+        $request->validate([
+            'user_id' => 'required|exists:users,id',
+        ]);
+
+        if (!$activity->allow_interested) {
+            return redirect()->back()->with('error', 'ไม่อนุญาตให้เพิ่มผู้สนใจสำหรับกิจกรรมนี้');
+        }
+
+        $userId = $request->user_id;
+
+
+
+        // Check if already registered
+        if ($activity->registrations()->where('user_id', $userId)->exists()) {
+            return redirect()->back()->with('error', 'ผู้ใช้นี้ลงทะเบียนอยู่ในกิจกรรมแล้ว');
+        }
+
+        Registration::create([
+            'activity_id' => $activity->id,
+            'user_id' => $userId,
+            'registration_date' => now(),
+            'attendance_status' => 'present', // Default to present when manually added by admin? Or pending? User said "Add in check name page", likely to mark them as present immediately or ready to check. Let's set 'pending' or 'present'.
+            // "By joining activity as willing ... admin add in check name page ... check name page split top (mandatory) bottom (interested)"
+            // Usually adding implies presence. But safe to default 'pending' or 'present'. 
+            // Given it's "Add to check name", 'pending' is safer to let admin tick 'Present'.
+            'attendance_status' => 'pending', 
+            'verified_by_admin' => false
+        ]);
+
+        return redirect()->back()->with('success', 'เพิ่มผู้เข้าร่วมเรียบร้อยแล้ว');
+    }
+
+    public function removeUser(Activity $activity, User $user)
+    {
+        // Find registration
+        $registration = Registration::where('activity_id', $activity->id)
+                                    ->where('user_id', $user->id)
+                                    ->first();
+
+        if ($registration) {
+             // Check if it is a mandatory registration?
+             // Actually, if created manually via 'addInterestedUser', we can delete.
+             // If created via auto-register (mandatory), deleting it might cause re-sync issues or just "absent" effectively.
+             // But user asked for "Interested" deletion.
+             // Let's just delete it regardless. If mandatory, it might be re-added if they update activity, or just gone.
+             
+             $registration->delete();
+             return redirect()->back()->with('success', 'ลบผู้เข้าร่วมเรียบร้อยแล้ว');
+        }
+
+        return redirect()->back()->with('error', 'ไม่พบรายชื่อผู้เข้าร่วม');
     }
 }

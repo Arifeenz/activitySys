@@ -41,8 +41,19 @@
                     list: 'รายการ'
                 },
                 events: '{{ route('calendar.events') }}', // AJAX source
+                displayEventTime: false, // Hide default time prefix
+                eventContent: function(arg) {
+                    // Custom render: Title (Time)
+                    let time = arg.event.start.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', hour12: false });
+                    return { 
+                        html: `<div class="fc-content overflow-hidden text-ellipsis whitespace-nowrap">
+                                <span class="font-bold text-xs">${arg.event.title}</span>
+                                <span class="text-xs opacity-75 ml-1">(${time})</span>
+                               </div>` 
+                    };
+                },
                 eventClick: function(info) {
-                    alert('กิจกรรม: ' + info.event.title + '\nเวลา: ' + info.event.start.toLocaleString());
+                    alert('กิจกรรม: ' + info.event.title + '\nเวลา: ' + info.event.start.toLocaleString('th-TH'));
                 }
             });
             calendar.render();

@@ -83,13 +83,6 @@
                                                     <div class="h-1.5 bg-green-500 rounded-full" style="width: {{ $percent }}%"></div>
                                                 </div>
                                             @endif
-
-                                            {{-- Max Capacity Info --}}
-                                            @if($activity->max_participants > 0)
-                                                 <div class="text-xs text-gray-400 mt-1">
-                                                    รับได้สูงสุด: {{ $activity->max_participants }}
-                                                </div>
-                                            @endif
                                         </div>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">

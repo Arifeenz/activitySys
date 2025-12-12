@@ -96,7 +96,7 @@ class MockDataSeeder extends Seeder
                 'start_time' => $date->copy()->setHour(9)->setMinute(0),
                 'end_time' => $date->copy()->setHour(12)->setMinute(0),
                 'location' => 'ห้องประชุม 1 อาคารอำนวยการ',
-                'max_participants' => 50,
+
                 'status' => $status,
                 'is_mandatory' => $isMandatory,
                 'target_team_id' => $isMandatory ? $teams->random()->id : null, // Target specific team if mandatory

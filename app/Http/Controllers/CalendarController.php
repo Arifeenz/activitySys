@@ -31,8 +31,8 @@ class CalendarController extends Controller
             return [
                 'id' => $activity->id,
                 'title' => $activity->title . ' (' . $activity->start_time->format('H:i') . ')',
-                'start' => $activity->start_time->toIso8601String(),
-                'end' => $activity->end_time->toIso8601String(),
+                'start' => $activity->start_time->format('Y-m-d\TH:i:s'),
+                'end' => $activity->end_time->format('Y-m-d\TH:i:s'),
                 'backgroundColor' => $color,
                 'borderColor' => $color,
                 // 'url' => route('activities.show', $activity->id) // If we have a public show page

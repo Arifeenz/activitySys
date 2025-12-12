@@ -10,6 +10,38 @@
                         </a>
                     </div>
                     
+                    <!-- Search & Filter -->
+                    <form method="GET" class="mb-6 bg-gray-50 p-4 rounded-lg border flex flex-col md:flex-row gap-4">
+                        <div class="flex-1">
+                            <label class="block text-sm font-medium text-gray-700">ค้นหาชื่อกิจกรรม</label>
+                            <input type="text" name="search" value="{{ request('search') }}" placeholder="ชื่อกิจกรรม..." class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        </div>
+                        <div class="w-full md:w-48">
+                            <label class="block text-sm font-medium text-gray-700">รอบการประเมิน</label>
+                            <select name="assessment_round_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                <option value="">-- ทั้งหมด --</option>
+                                @foreach($rounds as $round)
+                                    <option value="{{ $round->id }}" {{ request('assessment_round_id') == $round->id ? 'selected' : '' }}>{{ $round->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="w-full md:w-48">
+                            <label class="block text-sm font-medium text-gray-700">เดือน</label>
+                            <select name="month" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                <option value="">-- ทั้งหมด --</option>
+                                @foreach($months as $value => $label)
+                                    <option value="{{ $value }}" {{ request('month') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="flex items-end">
+                            <button type="submit" class="w-full md:w-auto px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 shadow">
+                                ค้นหา
+                            </button>
+                            <a href="{{ route('admin.activities.index') }}" class="ml-2 text-gray-500 text-sm hover:underline py-2">ล้างค่า</a>
+                        </div>
+                    </form>
+                    
                     @if(session('success'))
                         <div class="bg-green-100 text-green-700 p-3 rounded mb-4">{{ session('success') }}</div>
                     @endif

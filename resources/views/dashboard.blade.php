@@ -53,29 +53,42 @@
                 </h3>
             </div>
 
-            <!-- Contextual Stats -->
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-                <!-- Activities Context -->
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Row 1: Global -->
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border-l-4 border-indigo-500">
-                    <div class="text-gray-500 text-sm font-medium uppercase">กิจกรรมในรอบนี้</div>
-                    <div class="mt-2 text-3xl font-bold text-gray-900">{{ $stats['activities_count'] }}</div>
+                    <div class="text-gray-500 text-sm font-medium uppercase">กิจกรรมทั้งหมด</div>
+                    <div class="mt-2 text-3xl font-bold text-gray-900">{{ $stats['activities_all'] }}</div>
+                    <div class="text-xs text-gray-400">ในรอบการประเมิน</div>
                 </div>
-                <!-- Attendees Context -->
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border-l-4 border-green-500">
-                    <div class="text-gray-500 text-sm font-medium uppercase">ผู้เข้าร่วม (Verified)</div>
-                    <div class="mt-2 text-3xl font-bold text-gray-900">{{ $stats['total_attendees'] }}</div>
-                     <div class="text-xs text-gray-500">คน-ครั้ง</div>
+                    <div class="text-gray-500 text-sm font-medium uppercase">กิจกรรมที่ตรวจสอบแล้ว</div>
+                    <div class="mt-2 text-3xl font-bold text-gray-900">{{ $stats['activities_completed'] }}</div>
+                     <div class="text-xs text-gray-400">ตรวจสอบโดย Admin เรียบร้อยแล้ว</div>
                 </div>
-                 <!-- Avg Context -->
-                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border-l-4 border-yellow-500">
-                    <div class="text-gray-500 text-sm font-medium uppercase">เฉลี่ยต่อกิจกรรม</div>
-                    <div class="mt-2 text-3xl font-bold text-gray-900">{{ $stats['avg_attendance'] }}</div>
-                    <div class="text-xs text-gray-500">คน</div>
+                <!-- Spacer for 3-col grid, or add another metric? Let's use 2x3 or just flow -->
+                <!-- Let's do Group A -->
+                  <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border-l-4 border-blue-500">
+                    <div class="text-gray-500 text-sm font-medium uppercase">กิจกรรม A (Target)</div>
+                    <div class="mt-2 text-3xl font-bold text-gray-900">{{ $stats['activities_a'] }}</div>
+                    <div class="text-xs text-gray-400">กิจกรรมสำหรับกลุ่ม A</div>
                 </div>
-                 <!-- Overall Users (Ref) -->
-                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
-                    <div class="text-gray-500 text-sm font-medium uppercase">บุคลากรทั้งหมด</div>
-                    <div class="mt-2 text-3xl font-bold text-gray-900">{{ $stats['users_count'] }}</div>
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border-l-4 border-blue-400">
+                    <div class="text-gray-500 text-sm font-medium uppercase">A ทำไปแล้ว (คน-ครั้ง)</div>
+                    <div class="mt-2 text-3xl font-bold text-gray-900">{{ $stats['completed_a'] }} <span class="text-lg text-gray-400 font-normal">/ {{ $stats['total_a'] }}</span></div>
+                     <div class="text-xs text-gray-400">ยอดเข้าร่วมสะสมทีม A (เช็คชื่อแล้ว / ทั้งหมด)</div>
+                </div>
+
+                <!-- Group B -->
+                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border-l-4 border-orange-500">
+                    <div class="text-gray-500 text-sm font-medium uppercase">กิจกรรม B (Target)</div>
+                    <div class="mt-2 text-3xl font-bold text-gray-900">{{ $stats['activities_b'] }}</div>
+                    <div class="text-xs text-gray-400">กิจกรรมสำหรับกลุ่ม B</div>
+                </div>
+                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border-l-4 border-orange-400">
+                    <div class="text-gray-500 text-sm font-medium uppercase">B ทำไปแล้ว (คน-ครั้ง)</div>
+                    <div class="mt-2 text-3xl font-bold text-gray-900">{{ $stats['completed_b'] }} <span class="text-lg text-gray-400 font-normal">/ {{ $stats['total_b'] }}</span></div>
+                     <div class="text-xs text-gray-400">ยอดเข้าร่วมสะสมทีม B (เช็คชื่อแล้ว / ทั้งหมด)</div>
                 </div>
             </div>
 
@@ -91,7 +104,7 @@
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">วัน-เวลา</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ชื่อกิจกรรม</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">สถานที่</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">เข้าร่วม (Verified)</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">เข้าร่วม (เช็คชื่อแล้ว)</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">สถานะ</th>
                             </tr>
                         </thead>
@@ -110,22 +123,6 @@
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div class="flex items-center">
                                         <span class="text-lg font-bold text-green-600 mr-2">{{ $activity->attendees_count }}</span>
-                                        <span class="text-xs text-gray-400">
-                                            @if($activity->max_participants > 0)
-                                                / {{ $activity->max_participants }}
-                                            @endif
-                                        </span>
-                                    </div>
-                                    <!-- Simple Progress Bar -->
-                                    @if($activity->max_participants > 0)
-                                        @php $percent = min(100, ($activity->attendees_count / $activity->max_participants) * 100); @endphp
-                                        <div class="w-24 h-1.5 bg-gray-200 rounded-full mt-1">
-                                            <div class="h-1.5 bg-green-500 rounded-full" style="width: {{ $percent }}%"></div>
-                                        </div>
-                                    @endif
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap">
-                                     <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $activity->status === 'open' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800' }}">
                                         {{ ucfirst($activity->status) }}
                                     </span>
                                 </td>

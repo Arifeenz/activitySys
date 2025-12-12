@@ -7,19 +7,24 @@
                 <h3 class="text-xl font-bold mb-1">รอบการประเมินปัจจุบัน</h3>
                 <h2 class="text-3xl font-extrabold mb-2">{{ $currentRound->name }}</h2>
                 <p class="text-indigo-200 text-sm">{{ $currentRound->thai_date_range }}</p>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
                     <div class="bg-indigo-700 bg-opacity-50 p-4 rounded-lg">
-                        <div class="text-sm opacity-75">เป้าหมาย</div>
+                        <div class="text-sm opacity-75">เป้าหมาย (บังคับ)</div>
                         <div class="text-3xl font-bold">{{ $target }}</div>
                         <div class="text-xs">กิจกรรม</div>
                     </div>
                     <div class="bg-indigo-700 bg-opacity-50 p-4 rounded-lg">
-                        <div class="text-sm opacity-75">ทำได้แล้ว</div>
-                        <div class="text-3xl font-bold">{{ $activityCount }}</div>
+                        <div class="text-sm opacity-75">กิจกรรมบังคับที่ทำแล้ว</div>
+                        <div class="text-3xl font-bold">{{ $mandatoryCount }}</div>
+                        <div class="text-xs">กิจกรรม</div>
+                    </div>
+                    <div class="bg-green-600 bg-opacity-50 p-4 rounded-lg">
+                        <div class="text-sm opacity-75">กิจกรรมสนใจที่เข้าร่วม</div>
+                        <div class="text-3xl font-bold">{{ $interestedCount }}</div>
                         <div class="text-xs">กิจกรรม</div>
                     </div>
                     <div class="bg-white text-indigo-600 p-4 rounded-lg">
-                        <div class="text-sm opacity-75 font-semibold text-gray-500">เหลืออีก</div>
+                        <div class="text-sm opacity-75 font-semibold text-gray-500">เหลืออีก (บังคับ)</div>
                         <div class="text-3xl font-bold">{{ $remaining }}</div>
                         <div class="text-xs text-gray-500">กิจกรรม</div>
                     </div>

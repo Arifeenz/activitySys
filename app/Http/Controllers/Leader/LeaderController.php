@@ -42,14 +42,16 @@ class LeaderController extends Controller
     public function attendance()
     {
         $user = Auth::user();
-        if (!$user->isLeader() || !$user->ledTeam) {
+        if (!$user->isLeader()) {
             abort(403, 'Unauthorized access to team management');
         }
 
-        // Get activities that involve this team (Targeted)
-        // AND have started (or are open/closed but relevant for checking)
-        // Just showing all targeted activities for now
-        $teamId = $user->team_id;
+        // Use ledTeam if available, otherwise fallback to user's team_id
+        $teamId = $user->ledTeam ? $user->ledTeam->id : $user->team_id;
+
+        if (!$teamId) {
+             abort(403, 'User is not assigned to any team');
+        }
         $activities = \App\Models\Activity::whereHas('teams', function($q) use ($teamId) {
             $q->where('teams.id', $teamId);
         })
@@ -93,7 +95,7 @@ class LeaderController extends Controller
          // Validation
         $request->validate([
             'attendance' => 'array',
-            'attendance.*.status' => 'required|in:present,absent,sick_leave,personal_leave,other',
+            'attendance.*.status' => 'required|in:present,absent,other',
             'attendance.*.note' => 'nullable|string'
         ]);
 

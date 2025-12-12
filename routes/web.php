@@ -34,6 +34,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get('attendance', [App\Http\Controllers\Admin\AttendanceController::class, 'index'])->name('attendance.index');
         Route::get('attendance/{activity}', [App\Http\Controllers\Admin\AttendanceController::class, 'show'])->name('attendance.show');
         Route::post('attendance/{activity}', [App\Http\Controllers\Admin\AttendanceController::class, 'store'])->name('attendance.store');
+        Route::post('attendance/{activity}/user', [App\Http\Controllers\Admin\AttendanceController::class, 'addInterestedUser'])->name('attendance.add_user');
+        Route::delete('attendance/{activity}/user/{user}', [App\Http\Controllers\Admin\AttendanceController::class, 'removeUser'])->name('attendance.remove_user');
 
         // Activity Resource
         Route::resource('activities', App\Http\Controllers\Admin\ActivityController::class);
@@ -53,6 +55,11 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/reports/activity/pdf', [App\Http\Controllers\Admin\ReportController::class, 'exportActivityPdf'])->name('reports.activity.pdf');
         Route::post('/reports/round', [App\Http\Controllers\Admin\ReportController::class, 'exportRound'])->name('reports.round');
         Route::post('/reports/round/pdf', [App\Http\Controllers\Admin\ReportController::class, 'exportRoundPdf'])->name('reports.round.pdf');
+        
+        // Detailed Summaries
+        Route::get('/reports/by-team-group', [App\Http\Controllers\Admin\ReportController::class, 'summaryByTeamGroup'])->name('reports.team_group');
+        Route::get('/reports/by-work-group', [App\Http\Controllers\Admin\ReportController::class, 'summaryByWorkGroup'])->name('reports.work_group');
+        Route::get('/reports/user/{user}', [App\Http\Controllers\Admin\ReportController::class, 'userHistory'])->name('reports.user_history');
     });
 
     // Leader Routes

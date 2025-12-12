@@ -66,7 +66,16 @@
                 <td>{{ $reg->user->citizen_id }}</td>
                 <td>{{ $reg->user->name }}</td>
                 <td>{{ $reg->user->team->name ?? '-' }}</td>
-                <td>{{ ucfirst($reg->attendance_status) }}</td>
+                <td>
+                    @switch($reg->attendance_status)
+                        @case('present') มา @break
+                        @case('absent') ไม่มา @break
+                        @case('sick_leave') ลาป่วย @break
+                        @case('personal_leave') ลากิจ @break
+                        @case('pending') รอตรวจสอบ @break
+                        @default {{ $reg->attendance_status }}
+                    @endswitch
+                </td>
                 <td>{{ $reg->verified_by_admin ? 'Admin' : '-' }}</td>
                 <td>{{ $reg->attendance_note }}</td>
             </tr>

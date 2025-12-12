@@ -12,14 +12,15 @@ class Activity extends Model
 
     protected $fillable = [
         'title', 'description', 'start_time', 'end_time', 'location', 
-        'max_participants', 'status', 'qr_code_secret', 'is_mandatory',
-        'assessment_round_id'
+        'status', 'qr_code_secret', 'is_mandatory',
+        'assessment_round_id', 'allow_interested'
     ];
 
     protected $casts = [
         'start_time' => 'datetime',
         'end_time' => 'datetime',
         'is_mandatory' => 'boolean',
+        'allow_interested' => 'boolean',
     ];
 
     public function teams()

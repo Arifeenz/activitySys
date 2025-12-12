@@ -29,7 +29,7 @@ class AdminWorkflowTest extends TestCase
             'location' => 'Test Location',
             'start_time' => now()->addDay(),
             'end_time' => now()->addDay()->addHour(),
-            'max_participants' => 10,
+
             'assessment_round_id' => $round->id,
             'status' => 'open',
         ]);

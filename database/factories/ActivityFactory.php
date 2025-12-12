@@ -18,7 +18,7 @@ class ActivityFactory extends Factory
             'start_time' => now(),
             'end_time' => now()->addHours(2),
             'location' => $this->faker->address,
-            'max_participants' => 50,
+
             'is_mandatory' => false,
             'assessment_round_id' => AssessmentRound::factory(),
             'qr_code_secret' => \Illuminate\Support\Str::random(32),

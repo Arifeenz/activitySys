@@ -107,12 +107,6 @@
                                         <th class="px-1 py-3 text-center text-xs font-bold text-green-700 uppercase tracking-wider w-24">
                                             มา (Present)
                                         </th>
-                                        <th class="px-1 py-3 text-center text-xs font-bold text-blue-700 uppercase tracking-wider w-24">
-                                            ลาป่วย (Sick)
-                                        </th>
-                                        <th class="px-1 py-3 text-center text-xs font-bold text-yellow-700 uppercase tracking-wider w-24">
-                                            ลากิจ (Leave)
-                                        </th>
                                         <th class="px-1 py-3 text-center text-xs font-bold text-red-700 uppercase tracking-wider w-24">
                                             ขาด (Absent)
                                         </th>
@@ -140,28 +134,10 @@
                                             </label>
                                         </td>
 
-                                        <!-- Sick -->
-                                        <td class="px-1 py-1 text-center status-cell">
-                                            <input type="radio" id="s_{{ $reg->user_id }}" name="attendance[{{ $reg->user_id }}][status]" value="sick_leave"
-                                                {{ $reg->attendance_status === 'sick_leave' ? 'checked' : '' }} {{ $disabled }}>
-                                            <label for="s_{{ $reg->user_id }}" class="status-sick w-full h-full flex items-center justify-center {{ $disabled ? 'cursor-not-allowed opacity-75' : '' }}">
-                                                💊
-                                            </label>
-                                        </td>
-
-                                        <!-- Personal Leave -->
-                                        <td class="px-1 py-1 text-center status-cell">
-                                            <input type="radio" id="l_{{ $reg->user_id }}" name="attendance[{{ $reg->user_id }}][status]" value="personal_leave"
-                                                {{ $reg->attendance_status === 'personal_leave' ? 'checked' : '' }} {{ $disabled }}>
-                                            <label for="l_{{ $reg->user_id }}" class="status-personal w-full h-full flex items-center justify-center {{ $disabled ? 'cursor-not-allowed opacity-75' : '' }}">
-                                                ✉️
-                                            </label>
-                                        </td>
-
                                         <!-- Absent -->
                                         <td class="px-1 py-1 text-center status-cell">
                                             <input type="radio" id="a_{{ $reg->user_id }}" name="attendance[{{ $reg->user_id }}][status]" value="absent"
-                                                {{ ($reg->attendance_status === 'absent' || $reg->attendance_status === 'pending') ? 'checked' : '' }} {{ $disabled }}>
+                                                {{ ($reg->attendance_status === 'absent' || $reg->attendance_status === 'pending' || in_array($reg->attendance_status, ['sick_leave', 'personal_leave'])) ? 'checked' : '' }} {{ $disabled }}>
                                             <label for="a_{{ $reg->user_id }}" class="status-absent w-full h-full flex items-center justify-center {{ $disabled ? 'cursor-not-allowed opacity-75' : '' }}">
                                                 ❌
                                             </label>
